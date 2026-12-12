@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "RGLLauncher"
+rootProject.name = "iFruitPhone"
 include(":app")
