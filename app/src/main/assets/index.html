@@ -1,421 +1,467 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Segoe UI', Roboto, sans-serif; }
-  body { background: #141416; color: #fff; height: 100vh; overflow: hidden; }
+  body { background: #041024; color: #fff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
 
-  .splash {
-    position: fixed; inset: 0; background: #18191c; z-index: 60;
-    display: flex; align-items: center; justify-content: center;
-    transition: opacity 240ms ease;
-  }
-  .splash.hide { opacity: 0; pointer-events: none; }
-  .splash-svg { width: 88px; height: 88px; overflow: visible; }
-  .trace-base { fill: none; stroke: #4b4f58; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
-  .trace-run {
-    fill: none; stroke: #fff; stroke-width: 2.4;
-    stroke-linejoin: round; stroke-linecap: round;
-    stroke-dasharray: 28 110;
-    animation: trace 1100ms linear infinite;
-  }
-  @keyframes trace { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -138; } }
+  .bg-wall { position: fixed; inset: 0; background: linear-gradient(160deg, #0b3c78 0%, #062147 45%, #020c1f 100%); z-index: 1; transition: background 300ms ease; }
+  .bg-wall::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 80% 15%, rgba(56, 152, 255, 0.28) 0%, transparent 55%); }
 
-  .topbar {
-    position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 20;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 20px 0 16px; pointer-events: none;
-  }
-  .topbar.solid { background: #141416; border-bottom: 1px solid #262628; pointer-events: auto; }
-  .top-left, .top-right { display: flex; align-items: center; gap: 12px; pointer-events: auto; }
-  .r-logo { width: 28px; height: 28px; border-radius: 5px; object-fit: cover; display: block; }
-  .ver { font-size: 9px; line-height: 1.2; color: #7e8187; display: none; }
-  .ver.show { display: block; }
-  .top-right { gap: 22px; }
-  .tab { font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: rgba(255,255,255,0.75); text-shadow: 0 1px 4px rgba(0,0,0,0.45); }
-  .tab.active { color: #fff; }
-  .avatar {
-    width: 24px; height: 24px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #ffe08a, #d99326);
-    border: 1px solid rgba(255,255,255,0.6);
-  }
+  .status-bar { position: relative; z-index: 20; height: 32px; padding: 0 16px; background: rgba(0, 0, 0, 0.45); display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; letter-spacing: 0.4px; }
+  .sb-left, .sb-right { display: flex; align-items: center; gap: 8px; }
+  .sig-bars { display: flex; align-items: flex-end; gap: 2px; height: 11px; }
+  .sig-bars span { width: 3px; background: #fff; border-radius: 1px; }
+  .sig-bars span:nth-child(1) { height: 4px; }
+  .sig-bars span:nth-child(2) { height: 6px; }
+  .sig-bars span:nth-child(3) { height: 9px; }
+  .sig-bars span:nth-child(4) { height: 11px; }
+  .bat-box { width: 20px; height: 10px; border: 1.5px solid #fff; border-radius: 2px; padding: 1px; display: flex; }
+  .bat-fill { width: 85%; height: 100%; background: #4ade80; }
 
-  .profile-pop {
-    position: fixed; top: 48px; right: 16px; width: 196px;
-    background: #fff; color: #161618; border-radius: 4px;
-    box-shadow: 0 12px 28px rgba(0,0,0,0.55);
-    display: none; flex-direction: column; z-index: 40; overflow: hidden;
-  }
-  .profile-pop.open { display: flex; }
-  .pop-head { padding: 12px; font-size: 11px; font-weight: 800; text-align: center; border-bottom: 1px solid #e6e6e8; letter-spacing: 0.6px; }
-  .pop-btn { background: #fff; color: #1d1d1f; border: none; border-bottom: 1px solid #efefef; padding: 11px 12px; font-size: 10px; font-weight: 700; letter-spacing: 0.6px; text-align: center; }
-  .pop-btn:last-child { border-bottom: none; }
-  .pop-btn:active { background: #f2f2f4; }
+  .lock-screen { position: fixed; inset: 0; z-index: 50; background: linear-gradient(170deg, #0d4791 0%, #03132b 100%); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 70px 24px 50px; transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms ease; }
+  .lock-screen.unlocked { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+  .lock-time { font-size: 64px; font-weight: 300; letter-spacing: 1px; text-shadow: 0 4px 16px rgba(0,0,0,0.4); }
+  .lock-day { font-size: 16px; font-weight: 600; color: #93c5fd; text-transform: uppercase; letter-spacing: 1.5px; margin-top: -10px; }
+  .ifruit-logo { font-size: 22px; font-weight: 800; letter-spacing: 1px; color: rgba(255,255,255,0.85); display: flex; align-items: center; gap: 8px; }
+  .unlock-btn { background: rgba(255, 255, 255, 0.16); border: 1.5px solid rgba(255, 255, 255, 0.45); color: #fff; border-radius: 999px; padding: 14px 36px; font-size: 14px; font-weight: 700; letter-spacing: 1px; }
+  .unlock-btn:active { background: rgba(255, 255, 255, 0.35); transform: scale(0.96); }
+   .home-view { position: relative; z-index: 10; flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 18px 20px 24px; }
+  .clock-widget { text-align: center; padding: 10px 0 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+  .w-time { font-size: 46px; font-weight: 300; line-height: 1; }
+  .w-date { font-size: 13px; font-weight: 700; color: #7dd3fc; text-transform: uppercase; letter-spacing: 1.2px; margin-top: 6px; }
 
-  .screen { position: fixed; inset: 0; display: none; }
-  .screen.active { display: flex; }
+  .app-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 14px; padding: 12px 4px; }
+  .app-tile { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .app-tile:active .app-icon { transform: scale(0.92); filter: brightness(1.2); }
+  .app-icon { width: 68px; height: 68px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 30px; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4); transition: transform 120ms ease; position: relative; }
+  .badge-cnt { position: absolute; top: -5px; right: -5px; background: #ef4444; color: #fff; font-size: 11px; font-weight: 800; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #041024; }
+  .app-name { font-size: 11px; font-weight: 700; text-align: center; text-shadow: 0 1px 4px rgba(0,0,0,0.8); letter-spacing: 0.3px; }
 
-  .sidebar {
-    width: 176px; background: #000; padding: 62px 0 14px;
-    display: flex; flex-direction: column; justify-content: space-between;
-    flex-shrink: 0; transition: width 160ms ease;
-  }
-  .sidebar.compact { width: 58px; }
-  .sidebar.compact .hide-c { display: none; }
-  .lib-title { margin: 12px 0 10px 16px; font-size: 11px; font-weight: 600; color: #cfcfcf; }
-  .lib-item { position: relative; display: flex; align-items: center; gap: 9px; padding: 6px 12px 6px 16px; font-size: 11px; font-weight: 700; color: #fff; }
-  .lib-item::before { content: ''; position: absolute; left: 0; top: 5px; bottom: 5px; width: 4px; background: #f5a623; }
-  .lib-item img { width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; }
-  .collapse-btn { width: 22px; height: 20px; margin-left: 16px; border: 1px solid #555; border-radius: 2px; color: #999; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+  .ic-msg { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+  .ic-con { background: linear-gradient(180deg, #60a5fa, #1d4ed8); }
+  .ic-cam { background: linear-gradient(180deg, #fb923c, #ea580c); }
+  .ic-web { background: linear-gradient(180deg, #34d399, #059669); }
+  .ic-sav { background: linear-gradient(180deg, #facc15, #ca8a04); }
+  .ic-set { background: linear-gradient(180deg, #94a3b8, #475569); }
 
-  .games-main { flex: 1; position: relative; background: url('gtav_bg.png') center / cover no-repeat; display: flex; align-items: center; gap: 26px; padding: 26px 0 0 28px; overflow: hidden; }
-  .games-main.dim::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.48); }
-  .hero { position: relative; z-index: 2; width: 162px; display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
-  .game-logo { width: 142px; margin-bottom: 10px; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.35)); }
-  .play-btn { width: 158px; height: 36px; border-radius: 4px; background: linear-gradient(180deg, #fafafa 0%, #d8d8d8 100%); color: #111; border: 1px solid #2b2b2b; font-size: 12px; font-weight: 800; letter-spacing: 0.7px; }
-  .play-btn:active { transform: scale(0.97); }
-  .play-btn.busy { background: #f5a623; }
+  .app-screen { position: fixed; inset: 32px 0 46px 0; background: #071936; z-index: 30; display: none; flex-direction: column; }
+  .app-screen.open { display: flex; }
+  .app-header { height: 46px; background: #0b2954; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.15); flex-shrink: 0; }
+  .app-header h2 { font-size: 15px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+  .hdr-btn { background: rgba(255,255,255,0.15); border: none; color: #fff; border-radius: 6px; padding: 5px 12px; font-size: 12px; font-weight: 700; }
+  .app-content { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 
-  .news-strip { position: relative; z-index: 2; flex: 1; display: flex; gap: 14px; overflow-x: auto; padding: 8px 18px 8px 0; scrollbar-width: none; }
-  .news-strip::-webkit-scrollbar { display: none; }
-  .news-card { width: 152px; height: 196px; flex-shrink: 0; background: #000; padding: 6px; display: flex; align-items: flex-start; box-shadow: 0 10px 24px rgba(0,0,0,0.45); }
-  .news-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .news-card.wide img { height: auto; max-height: 100%; object-fit: contain; }
+  .list-card { background: rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .c-info b { display: block; font-size: 14px; color: #fff; }
+  .c-info span { display: block; font-size: 12px; color: #93c5fd; margin-top: 2px; }
+  .call-pill { background: #22c55e; color: #fff; border: none; border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 800; }
 
-  .store-screen { flex-direction: column; padding-top: 52px; background: #141416; }
-  .subnav { height: 36px; display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid #262628; background: #141416; }
-  .subtab { display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; letter-spacing: 0.8px; color: #8c8f96; border-right: 1px solid #222225; }
-  .subtab:last-child { border-right: none; }
-  .subtab.active { color: #fff; background: #1b1c1f; }
-  .titles-drop { display: none; grid-template-columns: repeat(3, 1fr); gap: 10px 18px; padding: 14px 24px; background: #111214; border-bottom: 1px solid #262628; font-size: 11px; color: #9a9da4; }
-  .titles-drop.open { display: grid; }
-  .titles-drop .owned { color: #fff; font-weight: 700; }
-  .store-body { flex: 1; padding: 14px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
-  .store-banner {
-    position: relative; height: 152px; flex-shrink: 0;
-    background: #070709 url('store_rdr2.png') left center / 62% auto no-repeat;
-    border: 1px solid #262628; display: flex; align-items: center; justify-content: flex-end;
-    padding-right: 44px; overflow: hidden;
-  }
-  .store-banner::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,7,9,0) 28%, #070709 58%); }
-  .sale-badge { position: absolute; top: 0; right: 0; z-index: 2; background: #c81018; color: #fff; font-size: 9px; font-weight: 800; letter-spacing: 0.7px; padding: 5px 10px; }
-  .banner-logo { position: relative; z-index: 2; width: 210px; height: auto; mix-blend-mode: lighten; clip-path: inset(0 22% 0 0); }
-  .store-meta { text-align: center; padding: 2px 0 4px; }
-  .store-meta h3 { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
-  .store-meta p { font-size: 10px; color: #9a9da4; margin-bottom: 4px; }
-  .store-price { font-size: 11px; color: #fff; font-weight: 600; }
-  .store-price s { color: #7c7f86; margin-right: 6px; font-weight: 400; }
-  .store-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .s-card { position: relative; height: 112px; background: #0c0c0e; border: 1px solid #262628; overflow: hidden; }
-  .s-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cam-wrap { position: relative; flex: 1; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .cam-wrap video { width: 100%; height: 100%; object-fit: cover; }
+  .snap-grid { position: absolute; inset: 0; border: 2px solid rgba(251, 146, 60, 0.6); pointer-events: none; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); }
+  .snap-grid div { border: 0.5px solid rgba(255, 255, 255, 0.25); }
+  .snap-bar { height: 64px; background: #050f21; display: flex; align-items: center; justify-content: space-around; padding: 0 20px; }
+  .shutter { width: 48px; height: 48px; border-radius: 50%; background: #fff; border: 4px solid #fb923c; }
 
-  .set-side { width: 176px; background: #18191c; border-right: 1px solid #262628; padding: 70px 0 14px; flex-shrink: 0; }
-  .set-head { padding: 0 16px 12px; font-size: 12px; font-weight: 700; color: #fff; }
-  .set-nav { position: relative; padding: 8px 16px; font-size: 11px; color: #9a9da4; }
-  .set-nav.active { color: #fff; font-weight: 700; }
-  .set-nav.active::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; background: #f5a623; }
-  .set-body { flex: 1; padding: 68px 28px 20px; background: #141416; overflow-y: auto; }
-  .set-pane { display: none; flex-direction: column; }
-  .set-pane.active { display: flex; }
-  .set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid #262628; }
-  .set-row b { display: block; font-size: 12px; margin-bottom: 3px; }
-  .set-row small { display: block; font-size: 10px; color: #8f9299; }
-
-  .chk { width: 18px; height: 18px; border: 1px solid #666; background: transparent; flex-shrink: 0; position: relative; }
-  .chk.on { border-color: #f5a623; }
-  .chk.on::after { content: ''; position: absolute; inset: 3px; background: #f5a623; }
-  .pill { border-radius: 999px; padding: 8px 18px; font-size: 10px; font-weight: 800; letter-spacing: 0.7px; border: 1px solid #44474e; background: transparent; color: #fff; flex-shrink: 0; }
-  .pill.white { background: #fff; color: #111; border-color: #fff; }
-  .pkg-in { width: 190px; background: #1a1b1e; border: 1px solid #3c3f46; border-radius: 3px; color: #fff; padding: 7px 9px; font-size: 11px; user-select: text; }
-
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
-  .modal.open { display: flex; }
-  .dialog { width: 100%; max-width: 520px; background: #141518; border: 1px solid #2e3036; border-radius: 6px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
-  .dialog h3 { font-size: 18px; font-weight: 500; }
-  .dialog p { font-size: 11px; line-height: 1.45; color: #9da0a7; }
-  .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
-
-  .redeem-box { width: 100%; max-width: 540px; background: #18191c; border: 1px solid #2e3036; border-radius: 6px; overflow: hidden; display: flex; }
-   .redeem-art { width: 145px; flex-shrink: 0; background: linear-gradient(155deg, #f5a623 0%, #d93870 52%, #18191c 100%); }
-  .redeem-main { flex: 1; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
-  .redeem-row { display: flex; gap: 10px; align-items: center; }
+  .nav-bar { position: relative; z-index: 40; height: 46px; background: rgba(2, 8, 20, 0.92); border-top: 1px solid rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: space-around; }
+  .nav-btn { background: transparent; border: none; color: #93c5fd; font-size: 13px; font-weight: 800; letter-spacing: 0.6px; padding: 8px 24px; }
+  .in-row { display: flex; gap: 8px; margin-bottom: 6px; }
+  .in-field { flex: 1; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.25); color: #fff; border-radius: 8px; padding: 9px 12px; font-size: 13px; user-select: text; }
+  .theme-pills { display: flex; gap: 8px; }
+  .t-pill { flex: 1; border: none; border-radius: 8px; padding: 10px 0; font-size: 12px; font-weight: 800; color: #fff; }
+  .call-overlay { position: fixed; inset: 32px 0 46px 0; background: linear-gradient(180deg, #0b2954 0%, #030e21 100%); z-index: 45; display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 44px 24px; }
+  .call-overlay.open { display: flex; }
+  .caller-pic { width: 92px; height: 92px; border-radius: 50%; background: #1d4ed8; border: 3px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; }
+  .end-call { width: 62px; height: 62px; border-radius: 50%; background: #ef4444; border: none; color: #fff; font-size: 22px; font-weight: 800; }
 </style>
- </head>
+</head>
 <body>
-  <div class="splash" id="splash">
-    <svg class="splash-svg" viewBox="0 0 100 100">
-      <path class="trace-base" d="M18 74 L28 20 L55 20 C67 20 72 27 70 37 C68 45 62 49 53 50 L62 67 L49 67 L42 52 L35 52 L31 74 Z M37 42 L49 42 C54 42 57 39 58 35 C59 31 56 29 51 29 L40 29 Z" />
-      <polygon class="trace-base" points="69,50 73,62 86,62 76,70 80,83 69,75 58,83 62,70 52,62 65,62" />
-      <polygon class="trace-run" points="69,50 73,62 86,62 76,70 80,83 69,75 58,83 62,70 52,62 65,62" />
-    </svg>
+  <div class="bg-wall" id="bgWall"></div>
+
+  <div class="lock-screen" id="lockScreen">
+    <div style="text-align:center;">
+      <div class="lock-time" id="lockTime">12:00</div>
+      <div class="lock-day" id="lockDay">СУББОТА</div>
+    </div>
+    <div class="ifruit-logo">📱 iFruit OS</div>
+    <button class="unlock-btn" onclick="unlockPhone()">РАЗБЛОКИРОВАТЬ</button>
   </div>
 
-  <div class="topbar" id="topbar">
-    <div class="top-left">
-      <img src="r_logo.png" class="r-logo" alt="R">
-      <div class="ver" id="verText">v1.0<br>com.thegwchr.fuzzy</div>
+  <div class="status-bar">
+    <div class="sb-left">
+      <div class="sig-bars"><span></span><span></span><span></span><span></span></div>
+      <span>WEAZEL</span>
     </div>
-    <div class="top-right">
-      <div class="tab active" data-s="games" onclick="go('games')">GAMES</div>
-      <div class="tab" data-s="store" onclick="go('store')">STORE</div>
-      <div class="tab" data-s="settings" onclick="go('settings')">SETTINGS</div>
-      <div class="avatar" onclick="togglePop()"></div>
-    </div>
-  </div>
-
-  <div class="profile-pop" id="profilePop">
-    <div class="pop-head">PLAYER</div>
-    <button class="pop-btn" onclick="openRedeem()">REDEEM CODE</button>
-    <button class="pop-btn" onclick="go('settings'); setTab('account')">MANAGE ACCOUNT</button>
-    <button class="pop-btn" onclick="openScan()">SUPPORT</button>
-    <button class="pop-btn" onclick="togglePop()">SIGN OUT</button>
-  </div>
-
-  <div class="screen active" id="screen-games">
-    <div class="sidebar" id="sidebar">
-      <div>
-        <div class="lib-title hide-c">My library</div>
-        <div class="lib-item">
-          <img src="gtav_icon.png" alt="GTA V">
-          <span class="hide-c">Grand Theft Auto V</span>
-        </div>
-      </div>
-      <div class="collapse-btn" id="colBtn" onclick="toggleSidebar()">&lt;</div>
-    </div>
-
-    <div class="games-main" id="gamesMain">
-      <div class="hero">
-        <img src="gtav_logo.png" class="game-logo" alt="GTA V">
-        <button class="play-btn" id="playBtn" onclick="launchGta()">PLAY</button>
-      </div>
-
-      <div class="news-strip">
-        <div class="news-card" onclick="openInfo('Grand Theft Auto V', 'Сюжет и онлайн выбираются внутри меню порта.')">
-          <img src="gtav_news.png" alt="News">
-        </div>
-        <div class="news-card wide" onclick="openInfo('A Superyacht Life', 'Карточка ленты RGL.')">
-          <img src="gtav_news2.png" alt="News 2">
-        </div>
-      </div>
+    <div id="sbTime">12:00</div>
+    <div class="sb-right">
+      <span>4G</span>
+      <div class="bat-box"><div class="bat-fill"></div></div>
     </div>
   </div>
 
-  <div class="screen store-screen" id="screen-store">
-    <div class="subnav">
-      <div class="subtab active" onclick="toggleTitles(false)">FEATURED</div>
-      <div class="subtab" onclick="toggleTitles()">ALL TITLES ▾</div>
-      <div class="subtab" onclick="openRedeem()">REDEEM CODE</div>
+  <div class="home-view">
+    <div class="clock-widget">
+      <div class="w-time" id="homeTime">12:00</div>
+      <div class="w-date" id="homeDay">СУББОТА • LOS SANTOS</div>
     </div>
-    <div class="titles-drop" id="titlesDrop">
-      <div>Bully: Scholarship Edition</div>
-      <div class="owned" onclick="go('games')">Grand Theft Auto V</div>
-      <div>Grand Theft Auto IV</div>
-      <div>Grand Theft Auto III</div>
-      <div>Grand Theft Auto: San Andreas</div>
-      <div>Grand Theft Auto: Vice City</div>
-    </div>
-    <div class="store-body">
-      <div class="store-banner" onclick="openInfo('Red Dead Redemption 2', 'Витрина RGL. На телефоне установлен только порт GTA V.')">
-        <div class="sale-badge">ON SALE</div>
-        <img src="store_rdr2_logo.png" class="banner-logo" alt="Red Dead Redemption 2">
-      </div>
 
-      <div class="store-meta">
-        <h3>Red Dead Redemption 2</h3>
-        <p>An epic tale of life in America's unforgiving heartland.</p>
-        <div class="store-price"><s>₽2,499.00 - ₽3,999.00</s>₽1,999.00 - ₽2,399.00</div>
+    <div class="app-grid">
+      <div class="app-tile" onclick="openApp('appMsg')">
+        <div class="app-icon ic-msg">💬<span class="badge-cnt" id="msgBadge">3</span></div>
+        <div class="app-name">Сообщения</div>
       </div>
-
-      <div class="store-grid">
-        <div class="s-card" onclick="openInfo('Shark Cash Cards', 'Витрина — в Android-порт GTA V валюта не начисляется.')">
-          <img src="store_shark.png" alt="Shark Cards">
-        </div>
-        <div class="s-card" onclick="openInfo('Gold Bars', 'Витрина Red Dead Online.')">
-          <img src="store_gold.png" alt="Gold Bars">
-        </div>
-        <div class="s-card" onclick="go('games')">
-          <img src="store_trilogy.png" alt="GTA">
-        </div>
+      <div class="app-tile" onclick="openApp('appCon')">
+        <div class="app-icon ic-con">📞</div>
+        <div class="app-name">Контакты</div>
+      </div>
+      <div class="app-tile" onclick="openCam()">
+        <div class="app-icon ic-cam">📷</div>
+        <div class="app-name">Snapmatic</div>
+      </div>
+      <div class="app-tile" onclick="openApp('appWeb')">
+        <div class="app-icon ic-web">🌐</div>
+        <div class="app-name">Eyefind</div>
+      </div>
+      <div class="app-tile" onclick="openApp('appSav')">
+        <div class="app-icon ic-sav">💾</div>
+        <div class="app-name">Сохранение</div>
+      </div>
+      <div class="app-tile" onclick="openApp('appSet')">
+        <div class="app-icon ic-set">⚙️</div>
+        <div class="app-name">Настройки</div>
       </div>
     </div>
   </div>
+    <div class="app-screen" id="appMsg">
+    <div class="app-header"><h2>Сообщения</h2><button class="hdr-btn" onclick="goHome()">Закрыть</button></div>
+    <div class="app-content" id="msgList"></div>
+  </div>
 
-  <div class="screen" id="screen-settings">
-    <div class="set-side">
-      <div class="set-head">Launcher settings</div>
-      <div class="set-nav active" data-t="general" onclick="setTab('general')">General</div>
-      <div class="set-nav" data-t="account" onclick="setTab('account')">Account information</div>
-      <div class="set-nav" data-t="updates" onclick="setTab('updates')">Updates</div>
-      <div class="set-nav" data-t="legal" onclick="setTab('legal')">Legal</div>
+  <div class="app-screen" id="appCon">
+    <div class="app-header"><h2>Контакты</h2><button class="hdr-btn" onclick="goHome()">Закрыть</button></div>
+    <div class="app-content">
+      <div class="in-row">
+        <input class="in-field" id="newConName" placeholder="Имя (напр. Лестер)">
+        <input class="in-field" id="newConNum" placeholder="Номер (+7...)" type="tel">
+        <button class="hdr-btn" style="background:#22c55e;" onclick="addContact()">+</button>
+      </div>
+      <div id="conList" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
-    <div class="set-body">
-      <div class="set-pane active" id="tab-general">
-        <div class="set-row">
-          <div><b>Dim background art</b><small>Приглушить фон на главном экране</small></div>
-          <div class="chk" id="dimChk" onclick="toggleDim()"></div>
-        </div>
-        <div class="set-row">
-          <div><b>Scan device for supported installs</b><small>Проверить пакет порта перед запуском</small></div>
-          <button class="pill white" onclick="openScan()">SCAN NOW</button>
-        </div>
-      </div>
+  </div>
 
-      <div class="set-pane" id="tab-account">
-        <div class="set-row">
-          <div><b>Android package name</b><small>Должен совпадать с &lt;queries&gt; в манифесте</small></div>
-          <div style="display:flex; gap:8px;">
-            <input class="pkg-in" id="pkgIn">
-            <button class="pill white" onclick="savePkg()">SAVE</button>
-          </div>
-        </div>
-        <div class="set-row">
-          <div><b id="launchInfo">Launches: 0</b><small>Локальный счётчик нажатий PLAY</small></div>
-          <button class="pill" onclick="resetLaunches()">RESET</button>
-        </div>
-      </div>
+  <div class="app-screen" id="appCam">
+    <div class="app-header"><h2>Snapmatic</h2><button class="hdr-btn" onclick="closeCam()">Закрыть</button></div>
+    <div class="cam-wrap">
+      <video id="camVideo" autoplay playsinline></video>
+      <div class="snap-grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+    </div>
+    <div class="snap-bar">
+      <span style="font-size:12px; color:#fb923c; font-weight:700;" id="snapStatus">ГОТОВО К СЪЁМКЕ</span>
+      <button class="shutter" onclick="takeSnap()"></button>
+      <button class="hdr-btn" onclick="switchCam()">🔄</button>
+    </div>
+  </div>
 
-      <div class="set-pane" id="tab-updates">
-        <div class="set-row">
-          <div><b>Manual APK builds</b><small>Сборка идёт через GitHub Actions, автообновлений нет</small></div>
-          <button class="pill" onclick="openInfo('Updates', 'Новые версии ставятся вручную через app-debug.apk.')">INFO</button>
-        </div>
-      </div>
+  <div class="app-screen" id="appWeb">
+    <div class="app-header"><h2>Eyefind.info</h2><button class="hdr-btn" onclick="goHome()">Закрыть</button></div>
+    <div class="app-content">
+      <div class="list-card" onclick="openSite('https://gtaweb.eu')"><div class="c-info"><b>GTAWeb.eu — Интерактивная карта</b><span>Оружейный фургон, дилеры и тайники</span></div><span>↗</span></div>
+      <div class="list-card" onclick="openSite('https://gtabase.com')"><div class="c-info"><b>Бонусы недели GTA Online</b><span>Скидки, 2X/3X выплаты и подиум</span></div><span>↗</span></div>
+      <div class="list-card" onclick="openSite('https://rockstargames.com')"><div class="c-info"><b>Rockstar Newswire</b><span>Официальные новости</span></div><span>↗</span></div>
+    </div>
+  </div>
 
-      <div class="set-pane" id="tab-legal">
-        <div class="set-row">
-          <div><b>Unofficial shell</b><small>Не связано с Rockstar Games; игры внутри нет</small></div>
-          <button class="pill" onclick="openInfo('Legal', 'Оболочка WebView для запуска установленного пакета.')">VIEW POLICY</button>
-        </div>
+  <div class="app-screen" id="appSav">
+    <div class="app-header"><h2>Быстрое сохранение</h2><button class="hdr-btn" onclick="goHome()">Закрыть</button></div>
+    <div class="app-content">
+      <div class="in-row">
+        <input class="in-field" id="noteIn" placeholder="Записать цель (напр. Сейф клуба)...">
+        <button class="hdr-btn" style="background:#eab308; color:#000;" onclick="addNote()">СОХР.</button>
+      </div>
+      <div id="noteList" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+  </div>
+
+  <div class="app-screen" id="appSet">
+    <div class="app-header"><h2>Настройки iFruit</h2><button class="hdr-btn" onclick="goHome()">Закрыть</button></div>
+    <div class="app-content">
+      <div style="font-size:12px; color:#93c5fd; font-weight:700; margin-bottom:2px;">ТЕМА ОФОРМЛЕНИЯ</div>
+      <div class="theme-pills">
+        <button class="t-pill" style="background:#1d4ed8;" onclick="setTheme('michael')">Майкл</button>
+        <button class="t-pill" style="background:#15803d;" onclick="setTheme('franklin')">Франклин</button>
+        <button class="t-pill" style="background:#c2410c;" onclick="setTheme('trevor')">Тревор</button>
+      </div>
+      <div class="list-card" style="margin-top:8px;">
+        <div class="c-info"><b>Звуки интерфейса GTA V</b><span>Щелчки кнопок и звук СМС</span></div>
+        <button class="hdr-btn" id="sndBtn" onclick="toggleSnd()">ВКЛ</button>
+      </div>
+      <div class="list-card" onclick="lockPhone()">
+        <div class="c-info"><b>Заблокировать экран</b><span>Вернуться на экран блокировки</span></div>
+        <span>🔒</span>
       </div>
     </div>
   </div>
 
-  <div class="modal" id="scanModal" onclick="closeScan()">
-    <div class="dialog" onclick="event.stopPropagation()">
-      <h3 id="dlgTitle">Scan For Installations</h3>
-      <p id="dlgBody">Проверить запуск пакета com.thegwchr.fuzzy прямо сейчас?</p>
-      <div class="dialog-actions">
-        <button class="pill" id="dlgOk" onclick="confirmScan()">OK</button>
-        <button class="pill white" onclick="closeScan()">CANCEL</button>
-      </div>
+  <div class="call-overlay" id="callOverlay">
+    <div style="text-align:center;">
+      <div class="caller-pic" id="callAva">L</div>
+      <h2 id="callName" style="margin-top:16px; font-size:24px;">Лестер Крест</h2>
+      <p id="callState" style="color:#4ade80; font-size:14px; margin-top:6px;">Соединение...</p>
     </div>
+    <button class="end-call" onclick="endCall()">✕</button>
   </div>
 
-  <div class="modal" id="redeemModal" onclick="closeRedeem()">
-    <div class="redeem-box" onclick="event.stopPropagation()">
-      <div class="redeem-art"></div>
-      <div class="redeem-main">
-        <h3>Rockstar Activation Code</h3>
-        <div class="redeem-row">
-          <input class="pkg-in" id="codeIn" style="flex:1;" placeholder="XXXX-XXXX-XXXX-XXXX">
-          <button class="pill white" onclick="checkCode()">CHECK</button>
-        </div>
-        <p id="codeMsg">Локальная заглушка — ключи никуда не отправляются.</p>
-      </div>
-    </div>
+  <div class="nav-bar">
+    <button class="nav-btn" onclick="goHome()">◀ НАЗАД</button>
+    <button class="nav-btn" onclick="goHome()">● ДОМОЙ</button>
   </div>
- <script>
-  let scanMode = true;
-  const getPkg = () => localStorage.getItem('rgl_pkg') || 'com.thegwchr.fuzzy';
+  <script>
+  const DAYS = ['ВОСКРЕСЕНЬЕ', 'ПОНЕДЕЛЬНИК', 'ВТОРНИК', 'СРЕДА', 'ЧЕТВЕРГ', 'ПЯТНИЦА', 'СУББОТА'];
+  const DEFAULT_MSGS = [
+    { from: 'Лестер Крест', text: 'Оборудование на месте. Можем начинать, когда будешь готов.' },
+    { from: 'Павел', text: 'Капитан, субматрина Косатка ждёт у побережья.' },
+    { from: 'Ламар Дэвис', text: 'Йоу, заскочи в район, есть пара дел.' }
+  ];
+  const DEFAULT_CONS = [
+    { name: 'Лестер Крест', num: '555-0102' },
+    { name: 'Механик', num: '555-0153' },
+    { name: 'Страховая Mors Mutual', num: '555-0188' }
+  ];
 
-  setTimeout(() => document.getElementById('splash').classList.add('hide'), 2000);
+  let contacts = JSON.parse(localStorage.getItem('ifruit_cons') || 'null') || DEFAULT_CONS;
+  let notes = JSON.parse(localStorage.getItem('ifruit_notes') || '["Накопить 50 000 000 $ в GTA Online"]');
+  let sndOn = localStorage.getItem('ifruit_snd') !== '0';
+  let camStream = null;
+  let useFrontCam = false;
+  let callTimer = null;
 
-  function go(name) {
-    document.getElementById('profilePop').classList.remove('open');
-    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.s === name));
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById('screen-' + name).classList.add('active');
-    document.getElementById('topbar').classList.toggle('solid', name !== 'games');
-    document.getElementById('verText').classList.toggle('show', name === 'settings');
+  function playTone(type) {
+    if (!sndOn) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      const t = ctx.currentTime;
+
+      if (type === 'tap') {
+        osc.frequency.setValueAtTime(780, t);
+        gain.gain.setValueAtTime(0.06, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+        osc.start(t); osc.stop(t + 0.04);
+      } else if (type === 'sms') {
+        osc.frequency.setValueAtTime(587, t);
+        osc.frequency.setValueAtTime(880, t + 0.11);
+        gain.gain.setValueAtTime(0.08, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        osc.start(t); osc.stop(t + 0.28);
+      } else if (type === 'shutter') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(420, t);
+        gain.gain.setValueAtTime(0.1, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+        osc.start(t); osc.stop(t + 0.09);
+      }
+    } catch (e) {}
   }
 
-  function setTab(name) {
-    document.querySelectorAll('.set-nav').forEach(n => n.classList.toggle('active', n.dataset.t === name));
-    document.querySelectorAll('.set-pane').forEach(p => p.classList.remove('active'));
-    document.getElementById('tab-' + name).classList.add('active');
+  function unlockPhone() {
+    document.getElementById('lockScreen').classList.add('unlocked');
+    playTone('sms');
   }
 
-  function togglePop() { document.getElementById('profilePop').classList.toggle('open'); }
-  function toggleSidebar() {
-    const sb = document.getElementById('sidebar');
-    sb.classList.toggle('compact');
-    document.getElementById('colBtn').textContent = sb.classList.contains('compact') ? '>' : '<';
-  }
-  function toggleTitles(force) {
-    const el = document.getElementById('titlesDrop');
-    el.classList.toggle('open', typeof force === 'boolean' ? force : !el.classList.contains('open'));
+  function lockPhone() {
+    goHome();
+    document.getElementById('lockScreen').classList.remove('unlocked');
+    playTone('tap');
   }
 
-  function applyDim() {
-    const on = localStorage.getItem('rgl_dim') === '1';
-    document.getElementById('gamesMain').classList.toggle('dim', on);
-    document.getElementById('dimChk').classList.toggle('on', on);
-  }
-  function toggleDim() {
-    localStorage.setItem('rgl_dim', localStorage.getItem('rgl_dim') === '1' ? '0' : '1');
-    applyDim();
+  function goHome() {
+    closeCam();
+    endCall();
+    document.querySelectorAll('.app-screen').forEach(s => s.classList.remove('open'));
+    playTone('tap');
   }
 
-  function renderMeta() {
-    document.getElementById('pkgIn').value = getPkg();
-    document.getElementById('launchInfo').textContent = 'Launches: ' + (localStorage.getItem('rgl_launches') || '0');
+  function openApp(id) {
+    goHome();
+    if (id === 'appMsg') {
+      document.getElementById('msgBadge').style.display = 'none';
+      renderMsgs();
+    }
+    if (id === 'appCon') renderCons();
+    if (id === 'appSav') renderNotes();
+    document.getElementById(id).classList.add('open');
+    playTone('tap');
   }
-  function savePkg() {
-    const v = document.getElementById('pkgIn').value.trim();
+
+  function renderMsgs() {
+    const box = document.getElementById('msgList');
+    box.innerHTML = DEFAULT_MSGS.map(m => `
+      <div class="list-card">
+        <div class="c-info"><b>${m.from}</b><span>${m.text}</span></div>
+      </div>
+    `).join('');
+  }
+
+  function renderCons() {
+    const box = document.getElementById('conList');
+    box.innerHTML = contacts.map((c, idx) => `
+      <div class="list-card">
+        <div class="c-info"><b>${c.name}</b><span>${c.num}</span></div>
+        <div style="display:flex; gap:6px;">
+          <button class="call-pill" onclick="startCall(${idx})">📞</button>
+          <button class="hdr-btn" onclick="delCon(${idx})">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function addContact() {
+    const name = document.getElementById('newConName').value.trim();
+    const num = document.getElementById('newConNum').value.trim();
+    if (!name || !num) return;
+    contacts.unshift({ name, num });
+    localStorage.setItem('ifruit_cons', JSON.stringify(contacts));
+    document.getElementById('newConName').value = '';
+    document.getElementById('newConNum').value = '';
+    playTone('tap');
+    renderCons();
+  }
+
+  function delCon(idx) {
+    contacts.splice(idx, 1);
+    localStorage.setItem('ifruit_cons', JSON.stringify(contacts));
+    playTone('tap');
+    renderCons();
+  }
+
+  function startCall(idx) {
+    const c = contacts[idx];
+    if (!c) return;
+    document.getElementById('callAva').textContent = c.name[0].toUpperCase();
+    document.getElementById('callName').textContent = c.name;
+    document.getElementById('callState').textContent = 'Набор номера ' + c.num + '...';
+    document.getElementById('callOverlay').classList.add('open');
+    playTone('tap');
+
+    clearTimeout(callTimer);
+    callTimer = setTimeout(() => {
+      window.location.href = 'tel:' + c.num.replace(/[^+\d]/g, '');
+    }, 900);
+  }
+
+  function endCall() {
+    clearTimeout(callTimer);
+    document.getElementById('callOverlay').classList.remove('open');
+  }
+     async function openCam() {
+    goHome();
+    document.getElementById('appCam').classList.add('open');
+    document.getElementById('snapStatus').textContent = 'ЗАПУСК КАМЕРЫ...';
+    playTone('tap');
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: useFrontCam ? 'user' : 'environment' },
+        audio: false
+      });
+      document.getElementById('camVideo').srcObject = camStream;
+      document.getElementById('snapStatus').textContent = 'SNAPMATIC ГОТОВ';
+    } catch (e) {
+      document.getElementById('snapStatus').textContent = 'НЕТ ДОСТУПА К КАМЕРЕ';
+    }
+  }
+
+  function closeCam() {
+    if (camStream) {
+      camStream.getTracks().forEach(t => t.stop());
+      camStream = null;
+    }
+  }
+
+  function switchCam() {
+    useFrontCam = !useFrontCam;
+    openCam();
+  }
+
+  function takeSnap() {
+    playTone('shutter');
+    const st = document.getElementById('snapStatus');
+    st.textContent = 'СОХРАНЕНО В SNAPMATIC ✓';
+    setTimeout(() => { st.textContent = 'SNAPMATIC ГОТОВ'; }, 1500);
+  }
+
+  function openSite(url) {
+    playTone('tap');
+    window.open(url, '_blank');
+  }
+
+  function renderNotes() {
+    const box = document.getElementById('noteList');
+    box.innerHTML = notes.map((n, idx) => `
+      <div class="list-card">
+        <div class="c-info"><b>Запись #${idx + 1}</b><span>${n}</span></div>
+        <button class="hdr-btn" onclick="delNote(${idx})">✕</button>
+      </div>
+    `).join('');
+  }
+
+  function addNote() {
+    const v = document.getElementById('noteIn').value.trim();
     if (!v) return;
-    localStorage.setItem('rgl_pkg', v);
-    openInfo('Saved', 'Пакет: ' + v);
-  }
-  function resetLaunches() {
-    localStorage.setItem('rgl_launches', '0');
-    renderMeta();
-  }
-
-  function openScan() {
-    scanMode = true;
-    document.getElementById('profilePop').classList.remove('open');
-    document.getElementById('dlgTitle').textContent = 'Scan For Installations';
-    document.getElementById('dlgBody').textContent = 'Попробовать запустить ' + getPkg() + '?';
-    document.getElementById('dlgOk').style.display = 'inline-block';
-    document.getElementById('scanModal').classList.add('open');
-  }
-  function openInfo(title, body) {
-    scanMode = false;
-    document.getElementById('dlgTitle').textContent = title;
-    document.getElementById('dlgBody').textContent = body;
-    document.getElementById('dlgOk').style.display = 'none';
-    document.getElementById('scanModal').classList.add('open');
-  }
-  function closeScan() { document.getElementById('scanModal').classList.remove('open'); }
-  function confirmScan() { closeScan(); if (scanMode) launchGta(); }
-
-  function openRedeem() {
-    document.getElementById('profilePop').classList.remove('open');
-    document.getElementById('redeemModal').classList.add('open');
-  }
-  function closeRedeem() { document.getElementById('redeemModal').classList.remove('open'); }
-  function checkCode() {
-    const v = document.getElementById('codeIn').value.trim();
-    document.getElementById('codeMsg').textContent = v ? 'Проверка не подключена к серверу.' : 'Введи код.';
+    notes.unshift(v);
+    localStorage.setItem('ifruit_notes', JSON.stringify(notes));
+    document.getElementById('noteIn').value = '';
+    playTone('tap');
+    renderNotes();
   }
 
-  function launchGta() {
-    const btn = document.getElementById('playBtn');
-    const next = Number(localStorage.getItem('rgl_launches') || 0) + 1;
-    localStorage.setItem('rgl_launches', String(next));
-    renderMeta();
-
-    btn.textContent = 'LAUNCHING...';
-    btn.classList.add('busy');
-    setTimeout(() => { btn.textContent = 'PLAY'; btn.classList.remove('busy'); }, 1500);
-
-    if (window.AndroidBridge) AndroidBridge.launchGame(getPkg());
+  function delNote(idx) {
+    notes.splice(idx, 1);
+    localStorage.setItem('ifruit_notes', JSON.stringify(notes));
+    playTone('tap');
+    renderNotes();
   }
 
-  applyDim();
-  renderMeta();
+  function setTheme(t) {
+    const wall = document.getElementById('bgWall');
+    if (t === 'franklin') {
+      wall.style.background = 'linear-gradient(160deg, #0b4f2c 0%, #052e19 45%, #02140b 100%)';
+    } else if (t === 'trevor') {
+      wall.style.background = 'linear-gradient(160deg, #7c2d12 0%, #431407 45%, #1c0702 100%)';
+    } else {
+      wall.style.background = 'linear-gradient(160deg, #0b3c78 0%, #062147 45%, #020c1f 100%)';
+    }
+    localStorage.setItem('ifruit_theme', t);
+    playTone('tap');
+  }
+
+  function toggleSnd() {
+    sndOn = !sndOn;
+    localStorage.setItem('ifruit_snd', sndOn ? '1' : '0');
+    document.getElementById('sndBtn').textContent = sndOn ? 'ВКЛ' : 'ВЫКЛ';
+    playTone('tap');
+  }
+
+  function tickClock() {
+    const d = new Date();
+    const hm = d.toTimeString().slice(0, 5);
+    const day = DAYS[d.getDay()];
+    document.getElementById('lockTime').textContent = hm;
+    document.getElementById('sbTime').textContent = hm;
+    document.getElementById('homeTime').textContent = hm;
+    document.getElementById('lockDay').textContent = day;
+    document.getElementById('homeDay').textContent = day + ' • LOS SANTOS';
+  }
+
+  setTheme(localStorage.getItem('ifruit_theme') || 'michael');
+  document.getElementById('sndBtn').textContent = sndOn ? 'ВКЛ' : 'ВЫКЛ';
+  tickClock();
+  setInterval(tickClock, 10000);
 </script>
 </body>
 </html>
