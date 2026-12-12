@@ -8,7 +8,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.custom.launcher"
+        applicationId = "com.custom.ifruit"
         minSdk = 24
         targetSdk = 35
         versionCode = 1
