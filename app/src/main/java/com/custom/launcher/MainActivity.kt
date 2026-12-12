@@ -1,14 +1,19 @@
 package com.custom.launcher
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
-import android.view.View
-import android.webkit.JavascriptInterface
+import android.webkit.PermissionRequest
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
 
@@ -16,11 +21,9 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window.decorView.systemUiVisibility = (
-            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-            or View.SYSTEM_UI_FLAG_FULLSCREEN
-            or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-        )
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.CAMERA), 101)
+        }
 
         val webView = WebView(this)
         setContentView(webView)
@@ -29,24 +32,26 @@ class MainActivity : AppCompatActivity() {
             javaScriptEnabled = true
             domStorageEnabled = true
             allowFileAccess = true
+            mediaPlaybackRequiresUserGesture = false
         }
 
-        webView.addJavascriptInterface(WebAppInterface(), "AndroidBridge")
-        webView.webViewClient = WebViewClient()
-        webView.loadUrl("file:///android_asset/index.html")
-    }
-
-    inner class WebAppInterface {
-        @JavascriptInterface
-        fun launchGame(packageName: String) {
-            val launchIntent: Intent? = packageManager.getLaunchIntentForPackage(packageName)
-            if (launchIntent != null) {
-                startActivity(launchIntent)
-            } else {
-                runOnUiThread {
-                    Toast.makeText(this@MainActivity, "Игра не найдена: $packageName", Toast.LENGTH_SHORT).show()
-                }
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) {
+                request.grant(request.resources)
             }
         }
+
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                val url = request?.url?.toString() ?: return false
+                if (url.startsWith("tel:")) {
+                    startActivity(Intent(Intent.ACTION_DIAL, Uri.parse(url)))
+                    return true
+                }
+                return false
+            }
+        }
+
+        webView.loadUrl("file:///android_asset/index.html")
     }
 }
